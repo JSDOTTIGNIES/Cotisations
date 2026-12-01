@@ -1,2 +1,8 @@
-# Cotisations
-Gestion des joueurs, affiliations et cotisations de la JS Dottignies
+# JS Dottignies – Cotisations (V1 de test)
+1. Décompresser et déposer le contenu à la racine du dépôt Cotisations. Activer GitHub Pages sur main / root.
+2. Dans le projet Supabase existant, exécuter supabase/INSTALLATION.sql une seule fois. Ne pas exécuter les scripts Saint-Nicolas.
+3. Créer deux Edge Functions distinctes cotisations-api et cotisations-webhook avec leurs index.ts respectifs. Désactiver Verify JWT pour ces deux fonctions (l'API vérifie elle-même le jeton administrateur). Ne pas modifier les fonctions Saint-Nicolas.
+4. Ajouter le secret COT_IBAN (IBAN du club). Les secrets MOLLIE_API_KEY et WEBHOOK_SECRET existants sont réutilisés. Ne jamais les publier. Pour tester sans débit réel, utiliser un environnement Supabase de test séparé avec une clé Mollie test ; ne pas remplacer la clé live du projet existant.
+5. Connexion admin avec le compte Saint-Nicolas existant inscrit dans admin_users. Créer les équipes et leurs tarifs, les joueurs, puis activer la saison.
+6. Tester sur données fictives : accès admin refusé sans connexion, fichiers privés, virement, doublon, webhook, annulation et remboursement manuel. Ne pas ouvrir aux parents avant validation.
+Limites V1 : un joueur par paiement, pas de remise familiale, import CSV, relances ni confirmation e-mail intégrés. Les dossiers nouveaux restent à valider. Les noms des joueurs approuvés sont publics par équipe : vérifier la base juridique et l'information des familles avant ouverture, définir durée de conservation des documents médicaux. Les documents ne sont jamais publics. Une inscription en attente peut nécessiter intervention admin en cas d'échec réseau. Ne pas annuler un paiement en cours sans vérifier Mollie. Aucun remboursement automatique. Pas de test réel ni audit de sécurité réalisé.

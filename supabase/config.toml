@@ -1,0 +1,4 @@
+[functions.cotisations-api]
+verify_jwt = false
+[functions.cotisations-webhook]
+verify_jwt = false

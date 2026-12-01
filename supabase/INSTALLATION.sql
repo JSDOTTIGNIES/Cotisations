@@ -1,0 +1,11 @@
+begin;
+create table public.cot_seasons(id uuid primary key default gen_random_uuid(), name text not null unique, active boolean not null default false, deadline timestamptz);
+create unique index cot_one_active on public.cot_seasons(active) where active;
+insert into public.cot_seasons(name) values ('2027-2028');
+create table public.cot_teams(id uuid primary key default gen_random_uuid(), season_id uuid not null references public.cot_seasons, name text not null, price_cents integer not null check(price_cents between 1 and 1000000), unique(season_id,name));
+create table public.cot_players(id uuid primary key default gen_random_uuid(), team_id uuid not null references public.cot_teams, first_name text not null,last_name text not null, approved boolean not null default true);
+create table public.cot_entries(id uuid primary key default gen_random_uuid(), player_id uuid not null references public.cot_players, reference text unique not null default ('COT-'||upper(substr(replace(gen_random_uuid()::text,'-',''),1,12))), birth date not null,parent_name text not null,email text not null,phone text not null,photo text,certificate text,total_cents integer not null check(total_cents>0),method text not null check(method in ('online','transfer')),status text not null default 'pending' check(status in ('pending','transfer_pending','paid','failed','expired','cancelled','admin_cancelled')),mollie_payment_id text unique,paid_at timestamptz,refunded_at timestamptz,created_at timestamptz default now());
+create unique index cot_one_payment on public.cot_entries(player_id) where status in ('pending','transfer_pending','paid');
+do $$ declare t text; begin foreach t in array array['cot_seasons','cot_teams','cot_players','cot_entries'] loop execute format('alter table public.%I enable row level security',t); execute format('revoke all on public.%I from anon, authenticated',t); execute format('grant all on public.%I to service_role',t); end loop; end $$;
+insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types) values ('cot-documents','cot-documents',false,5242880,array['image/jpeg','image/png','image/webp','application/pdf']);
+commit;
